@@ -1,0 +1,21 @@
+name: X Radar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    paths: ['radar.py', 'watchlist.txt', '.github/workflows/radar.yml']
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest
+      - name: Generate radar
+        run: python3 radar.py
