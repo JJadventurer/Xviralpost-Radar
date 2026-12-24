@@ -3,7 +3,7 @@ import json
 import os
 import re
 import time
-import urllib.request
+import subprocess
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -89,8 +89,9 @@ def report(data, names, now):
 
 
 if __name__ == "__main__":
-    with urllib.request.urlopen(URL, timeout=25) as response:
-        snapshot = json.load(response)
+    snapshot = json.loads(subprocess.check_output([
+        "curl", "--fail", "--silent", "--show-error", "--max-time", "25",
+        "--retry", "1", URL]))
     output = report(snapshot, watchlist(), time.time())
     if os.getenv("GITHUB_STEP_SUMMARY"):
         Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(output)
